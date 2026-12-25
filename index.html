@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#070f18">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="烈焰蔓延">
+<meta property="og:title" content="烈焰蔓延｜單人調查">
+<meta property="og:description" content="一位朋友約你到大學宿舍見面。你到達時，房間是空的。">
+<title>烈焰蔓延</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:#07111a;color:#ffe6b5}
+body{min-height:100vh;min-height:100dvh;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at 50% 36%,#2c2830 0%,#101c26 31%,#07121b 64%,#02090e)}
+main{width:min(92vw,30rem);padding:1.5rem .75rem calc(2rem + env(safe-area-inset-bottom));position:relative}
+svg{display:block;margin:0 auto .94rem;width:6.9rem;max-height:19vh;filter:drop-shadow(0 0 18px #eba4515e)}
+#flame{animation:burn 2.7s ease infinite;transform-origin:50% 70%}
+@keyframes burn{0%,100%{opacity:.95;transform:scale(1)}50%{opacity:.77;transform:scale(.9,1.035)}}
+@media(prefers-reduced-motion:reduce){#flame{animation:none}}
+h1{font:700 clamp(2.35rem,10vw,3.55rem)/1.34 'Songti TC','STSong','PMingLiU',serif;margin:0 0 1rem;letter-spacing:.14em;text-indent:.14em;color:#ffe4af;text-shadow:0 2px 1px #7c440e,0 0 17px #eca34e45}
+p{font:400 1rem/1.77 'PingFang HK',system-ui,sans-serif;color:#eee6dc;max-width:22rem;margin:.8rem auto 1rem;min-height:1.77em;text-wrap:balance}
+#track{position:relative;height:2px;background:#90714c54;width:min(70vw,19rem);margin:1.3rem auto}
+#track:before,#track:after{content:"";display:block;width:6px;height:6px;position:absolute;top:-2px;background:#ddb176;transform:rotate(45deg)}
+#track:before{left:-.7rem}#track:after{right:-.7rem}
+#progress{height:100%;width:1%;background:linear-gradient(90deg,#b27836,#ffdb8f);box-shadow:0 0 9px #f39846;transition:width .16s}
+button{padding:.68em 2em;background:linear-gradient(175deg,#683819,#351d11);border-radius:45px;border:1px solid #ddb379;color:#ffe3b2;min-height:46px;font-size:1rem}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<svg viewBox="0 0 116 138" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#f3c781" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+<defs><radialGradient id="light"><stop stop-color="#fff5b1"/><stop offset=".48" stop-color="#eea334"/><stop offset="1" stop-color="#c64d0c" stop-opacity=".01"/></radialGradient></defs>
+<circle id="flame" cx="58" cy="75" r="47" fill="url(#light)" stroke="none"/>
+<path d="M52 20a8 8 0 1 1 12 0M49 22h18l5 12 20 15v4H24v-4l20-15Zm-5 12h28M29 53l6 55h46l6-55m-52 55-7 8v5h60v-5l-7-8M44 53l3 55m25-55-3 55M58 53v13m-23 42 9-55m37 55-9-55M23 67l-9-6m9 24-9 5m79-23 9-6m-9 24 9 5"/>
+<path d="M58 98Q44 95 53 80q2 5 4 5-2-10 5-17-1 11 4 16 6 11-8 14Z" fill="#fff8cc" stroke="#ffe898"/>
+</svg>
+<h1>烈焰蔓延</h1>
+<div id="track"><div id="progress"></div></div>
+<p id="note" role="status" aria-live="polite">正在準備牌桌…</p>
+<button id="again" hidden>重新載入</button>
+<noscript>請在瀏覽器啟用 JavaScript 以開啟遊戲。</noscript>
+</main>
+<script>
+(()=>{
+'use strict'
+const by=id=>document.getElementById(id)
+const say=s=>{by('note').textContent=s}
+const noLink='請用朋友傳來的完整連結，連同 # 和後面的邀請碼一起開啟。'
+const invite=location.hash.slice(1)
+window.addEventListener('hashchange',()=>location.reload(),{once:true})
+const stop=(message,retry=false)=>{by('track').hidden=true;say(message);by('again').hidden=!retry}
+by('again').onclick=()=>location.reload()
+async function launch(){
+ if(!/^[a-zA-Z0-9]{26}$/.test(invite)){stop(noLink);return}
+ if(!window.crypto?.subtle||typeof DecompressionStream==='undefined'){
+  stop('請用最新版本的 Safari 或 Chrome 開啟朋友傳來的完整連結。');return
+ }
+ const res=await fetch('./game-c3a1553f9abb.bin',{credentials:'omit',referrerPolicy:'no-referrer'})
+ if(!res.ok)throw Error('load')
+ const total=Number(res.headers.get('content-length'))
+ const reader=res.body.getReader(),parts=[]
+ let used=0
+ for(;;){
+  const {value,done}=await reader.read()
+  if(done)break
+  parts.push(value);used+=value.length
+  if(total>0)by('progress').style.width=Math.min(96,96*used/total)+'%'
+ }
+ say('正在攤開手牌…')
+ const data=new Uint8Array(await new Blob(parts).arrayBuffer())
+ const raw=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('embercase/v1/'+invite))
+ const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt'])
+ let body
+ try{body=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12),tagLength:128},key,data.subarray(12))}
+ catch{stop(noLink,true);return}
+ const html=await new Response(new Blob([body]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
+ if(!html.startsWith('<!doctype html>'))throw Error('payload')
+ by('progress').style.width='100%'
+ document.open()
+ document.write(html)
+ document.close()
+}
+launch().catch(()=>stop('未能載入遊戲。請檢查網絡後再試。',true))
+})()
+</script>
+</body>
+</html>
